@@ -48,10 +48,9 @@ license:
 idp:
   secret: <random 64 chars>
   guestHmacSecret: <random 64 chars>
-  defaultHcloudPats:     # service PATs, values: hlmc_p_ + 32 random hex chars
-    - name: byos_pat
-      pat: <generated>
-      # keep description/scopes from the chart's values.yaml
+  # defaultHcloudPats: Helm replaces lists as a whole. Copy the COMPLETE list from the chart's values.yaml
+  # (entries byos_pat, internal_communication, ... with description and scopes) and fill `pat` of every
+  # entry with hlmc_p_ + 32 random hex chars. Entries left empty are skipped by the idp.
 high5:
   secret: <random 64 chars>
 database:
