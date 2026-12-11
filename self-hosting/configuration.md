@@ -32,7 +32,7 @@ Details: `docs/EDGE.md` in the chart.
 | `config.existingSecret` | `''` | use your own Secret instead of rendering `hcloud-config` |
 | `imageCredentials.*` | empty | pull secret for a private registry |
 | `security.podSecurityContext` / `security.containerSecurityContext` | non-root, read-only rootfs, drop ALL | pod/container hardening; per service `images.<svc>.securityContext` |
-| `rateLimit` | `{}` = enabled with generous defaults | Redis-based limits of the idp, see [Rate limits](#rate-limits) |
+| `rateLimit` | `{}` = off | Redis-based limits of the idp, see [Rate limits](#rate-limits) |
 | `idp.defaultHcloudPats[].pat` | empty | service PATs used between services; entries without `pat` are skipped. Generate your own (`hlmc_p_` + 32 hex chars) |
 
 ## Databases
@@ -43,13 +43,14 @@ Details: `docs/EDGE.md` in the chart.
 | `database.neo4j.*` | bundled | Neo4j for cosmo |
 
 ## Rate limits
-The idp limits login, TOTP, forgot password, registration, password reset, token issuance and passkey endpoints. Per bucket:
-`rateLimit.<bucket>.windowSeconds`, `perIp`, `perIdentifier` (e.g. email). Disable all with `rateLimit.enabled: false`.
-Per-IP limits only apply when `trustedProxies` is set, otherwise all clients would share the proxy IP. If Redis is down,
-requests are let through.
+The idp can limit login, TOTP, forgot password, registration, password reset, token issuance and passkey endpoints.
+Turn it on with `rateLimit.enabled: true`; it also needs `trustedProxies`, because without the real client IP all clients
+would share the proxy address. Per bucket: `rateLimit.<bucket>.windowSeconds`, `perIp`, `perIdentifier` (e.g. email,
+counted per client IP, so nobody can lock another user out). If Redis is down, requests are let through.
 
 ```yaml
 rateLimit:
+  enabled: true
   login: { windowSeconds: 60, perIp: 300, perIdentifier: 20 }
 ```
 
